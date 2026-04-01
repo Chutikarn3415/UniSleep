@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '@/constants';
+import { useTheme, Theme } from '@/constants/themes';
+import { useTranslation } from '@/constants/translations';
 import { useScheduleStore } from '@store/scheduleStore';
 import { useSleepStore } from '@store/sleepStore';
 import { useAuthStore } from '@store/authStore';
@@ -129,12 +130,12 @@ const IMPACT_COLORS = {
   red:    { bg: 'rgba(231,76,60,0.12)',   text: '#e74c3c', border: 'rgba(231,76,60,0.25)' },
 };
 
-function SleepImpactBadge({ bedStr, severity }: { bedStr: string; severity: 'green' | 'yellow' | 'red' }) {
+function SleepImpactBadge({ bedStr, severity, sleepByLabel }: { bedStr: string; severity: 'green' | 'yellow' | 'red'; sleepByLabel: string }) {
   const emoji = severity === 'green' ? '😴' : severity === 'yellow' ? '⚠️' : '🚨';
   const c = IMPACT_COLORS[severity];
   return (
     <View style={[badge.wrap, { backgroundColor: c.bg, borderColor: c.border }]}>
-      <Text style={[badge.text, { color: c.text }]}>{emoji} Sleep by {bedStr}</Text>
+      <Text style={[badge.text, { color: c.text }]}>{emoji} {sleepByLabel} {bedStr}</Text>
     </View>
   );
 }
@@ -150,6 +151,8 @@ const badge = StyleSheet.create({
 // ─── TimeField ────────────────────────────────────────────────────────────────
 
 function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const theme = useTheme();
+  const s = useMemo(() => createStyles(theme), [theme]);
   const [h, m] = value.split(':').map(Number);
   const fmt = (n: number) => String(n).padStart(2, '0');
   const setH = (delta: number) => onChange(`${fmt((h + delta + 24) % 24)}:${fmt(m)}`);
@@ -159,15 +162,15 @@ function TimeField({ label, value, onChange }: { label: string; value: string; o
       <Text style={s.fieldLabel}>{label}</Text>
       <View style={s.timeRow}>
         <View style={s.timeUnit}>
-          <TouchableOpacity onPress={() => setH(1)}  style={s.timeArrow}><Ionicons name="chevron-up"   size={20} color={COLORS.primaryLt} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => setH(1)}  style={s.timeArrow}><Ionicons name="chevron-up"   size={20} color={theme.primaryLt} /></TouchableOpacity>
           <Text style={s.timeNum}>{fmt(h)}</Text>
-          <TouchableOpacity onPress={() => setH(-1)} style={s.timeArrow}><Ionicons name="chevron-down" size={20} color={COLORS.primaryLt} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => setH(-1)} style={s.timeArrow}><Ionicons name="chevron-down" size={20} color={theme.primaryLt} /></TouchableOpacity>
         </View>
         <Text style={s.timeColon}>:</Text>
         <View style={s.timeUnit}>
-          <TouchableOpacity onPress={() => setM(5)}  style={s.timeArrow}><Ionicons name="chevron-up"   size={20} color={COLORS.primaryLt} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => setM(5)}  style={s.timeArrow}><Ionicons name="chevron-up"   size={20} color={theme.primaryLt} /></TouchableOpacity>
           <Text style={s.timeNum}>{fmt(m)}</Text>
-          <TouchableOpacity onPress={() => setM(-5)} style={s.timeArrow}><Ionicons name="chevron-down" size={20} color={COLORS.primaryLt} /></TouchableOpacity>
+          <TouchableOpacity onPress={() => setM(-5)} style={s.timeArrow}><Ionicons name="chevron-down" size={20} color={theme.primaryLt} /></TouchableOpacity>
         </View>
       </View>
     </View>
@@ -184,6 +187,9 @@ interface ClassModalProps {
 }
 
 function ClassModal({ visible, editItem, onClose, onSaved }: ClassModalProps) {
+  const theme = useTheme();
+  const s = useMemo(() => createStyles(theme), [theme]);
+  const { t } = useTranslation();
   const isEdit = !!editItem;
   const { isDemoMode } = useAuthStore();
 
@@ -236,23 +242,23 @@ function ClassModal({ visible, editItem, onClose, onSaved }: ClassModalProps) {
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
       <KeyboardAvoidingView style={s.modalRoot} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={s.modalHeader}>
-          <Text style={s.modalTitle}>{isEdit ? 'Edit Class' : 'Add Class'}</Text>
+          <Text style={s.modalTitle}>{isEdit ? t('class_modal_edit') : t('class_modal_add')}</Text>
           <TouchableOpacity onPress={handleClose} style={s.modalClose}>
-            <Ionicons name="close" size={22} color={COLORS.textMuted} />
+            <Ionicons name="close" size={22} color={theme.textMuted} />
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={s.modalContent} keyboardShouldPersistTaps="handled">
-          <Text style={s.fieldLabel}>CLASS NAME</Text>
+          <Text style={s.fieldLabel}>{t('field_name')}</Text>
           <TextInput
             style={s.textInput}
             value={name}
             onChangeText={setName}
             placeholder="e.g. Data Structures"
-            placeholderTextColor={COLORS.border}
+            placeholderTextColor={theme.border}
             returnKeyType="done"
           />
 
-          <Text style={[s.fieldLabel, { marginTop: 20 }]}>DAY OF WEEK</Text>
+          <Text style={[s.fieldLabel, { marginTop: 20 }]}>{t('field_day')}</Text>
           <View style={s.dayPills}>
             {DAYS.map((d) => (
               <TouchableOpacity
@@ -267,14 +273,14 @@ function ClassModal({ visible, editItem, onClose, onSaved }: ClassModalProps) {
           </View>
 
           <View style={s.timesRow}>
-            <TimeField label="START TIME" value={startTime} onChange={setStartTime} />
+            <TimeField label={t('field_start')} value={startTime} onChange={setStartTime} />
             <View style={s.timeSep} />
-            <TimeField label="END TIME"   value={endTime}   onChange={setEndTime}   />
+            <TimeField label={t('field_end')}   value={endTime}   onChange={setEndTime}   />
           </View>
 
           <View style={s.repeatRow}>
-            <Ionicons name="repeat" size={16} color={COLORS.primaryLt} />
-            <Text style={s.repeatText}>Repeats every week</Text>
+            <Ionicons name="repeat" size={16} color={theme.primaryLt} />
+            <Text style={s.repeatText}>{t('recurring_class')}</Text>
           </View>
 
           {error ? <Text style={s.errorText}>{error}</Text> : null}
@@ -287,7 +293,7 @@ function ClassModal({ visible, editItem, onClose, onSaved }: ClassModalProps) {
           >
             {isSaving
               ? <ActivityIndicator color="#fff" />
-              : <Text style={s.submitBtnText}>{isEdit ? 'Save Changes' : 'Add Class'}</Text>}
+              : <Text style={s.submitBtnText}>{isEdit ? t('save_changes') : t('class_modal_add')}</Text>}
           </TouchableOpacity>
           <View style={{ height: 40 }} />
         </ScrollView>
@@ -308,6 +314,8 @@ interface WeekStripProps {
 }
 
 function WeekStrip({ selectedDow, onSelect, classes, weeklyPlans, todayDate, weekDates }: WeekStripProps) {
+  const theme = useTheme();
+  const ws = useMemo(() => createWeekStripStyles(theme), [theme]);
   const MAX_BAR_H = 24;
   const MAX_SLEEP = 9;
 
@@ -325,9 +333,11 @@ function WeekStrip({ selectedDow, onSelect, classes, weeklyPlans, todayDate, wee
           const plan    = weeklyPlans.find(p => p.planDate === date);
           const sleepH  = plan?.expectedHours ?? 0;
           const barH    = sleepH > 0 ? Math.max(Math.round((sleepH / MAX_SLEEP) * MAX_BAR_H), 4) : 3;
-          const barClr  = sleepH === 0   ? 'rgba(255,255,255,0.08)' :
-                          sleepH >= 7    ? COLORS.success :
-                          sleepH >= 5    ? COLORS.warning : COLORS.error;
+          const barClr  = sleepH === 0
+            ? (theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)')
+            : sleepH >= 7  ? theme.success
+            : sleepH >= 5  ? theme.warning
+            : theme.error;
 
           return (
             <TouchableOpacity
@@ -365,15 +375,15 @@ function WeekStrip({ selectedDow, onSelect, classes, weeklyPlans, todayDate, wee
       {/* Legend */}
       <View style={ws.legend}>
         <View style={ws.legendItem}>
-          <View style={[ws.legendSwatch, { backgroundColor: COLORS.success }]} />
+          <View style={[ws.legendSwatch, { backgroundColor: theme.success }]} />
           <Text style={ws.legendText}>≥ 7h</Text>
         </View>
         <View style={ws.legendItem}>
-          <View style={[ws.legendSwatch, { backgroundColor: COLORS.warning }]} />
+          <View style={[ws.legendSwatch, { backgroundColor: theme.warning }]} />
           <Text style={ws.legendText}>5 – 7h</Text>
         </View>
         <View style={ws.legendItem}>
-          <View style={[ws.legendSwatch, { backgroundColor: COLORS.error }]} />
+          <View style={[ws.legendSwatch, { backgroundColor: theme.error }]} />
           <Text style={ws.legendText}>{'< 5h'}</Text>
         </View>
         <Text style={ws.legendHint}>bar = planned sleep</Text>
@@ -382,57 +392,59 @@ function WeekStrip({ selectedDow, onSelect, classes, weeklyPlans, todayDate, wee
   );
 }
 
-const ws = StyleSheet.create({
-  card: {
-    marginHorizontal: 16, marginBottom: 4,
-    backgroundColor: COLORS.surface,
-    borderRadius: 18, borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 12, paddingTop: 14, paddingBottom: 10,
-  },
-  heading: {
-    fontSize: 10, fontWeight: '700', color: COLORS.textMuted,
-    letterSpacing: 1.3, marginBottom: 12,
-  },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  cell: {
-    flex: 1, alignItems: 'center',
-    paddingVertical: 8, paddingHorizontal: 2,
-    borderRadius: 14, gap: 3,
-  },
-  cellSel:   { backgroundColor: COLORS.primary },
-  dayName:   { fontSize: 10, fontWeight: '600', color: COLORS.textMuted },
-  dayNum:    { fontSize: 15, fontWeight: '700', color: COLORS.text },
-  selText:   { color: '#FFFFFF' },
-  todayText: { color: COLORS.primaryLt },
-  todayNum:  { color: COLORS.primaryLt, fontWeight: '800' },
-  barTrack: {
-    height: 28, width: 5,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 3, justifyContent: 'flex-end', overflow: 'hidden',
-  },
-  bar: { width: 5, borderRadius: 3 },
-  countBadge: {
-    minWidth: 18, height: 16, borderRadius: 8,
-    backgroundColor: 'rgba(123,79,175,0.22)',
-    borderWidth: 1, borderColor: COLORS.border,
-    alignItems: 'center', justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  countBadgeSel:    { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.35)' },
-  countText:        { fontSize: 9, fontWeight: '700', color: COLORS.primaryLt },
-  countTextSel:     { color: '#fff' },
-  countPlaceholder: { height: 16 },
+function createWeekStripStyles(theme: Theme) {
+  return StyleSheet.create({
+    card: {
+      marginHorizontal: 16, marginBottom: 4,
+      backgroundColor: theme.surface,
+      borderRadius: 18, borderWidth: 1, borderColor: theme.border,
+      paddingHorizontal: 12, paddingTop: 14, paddingBottom: 10,
+    },
+    heading: {
+      fontSize: 10, fontWeight: '700', color: theme.textMuted,
+      letterSpacing: 1.3, marginBottom: 12,
+    },
+    row: { flexDirection: 'row', justifyContent: 'space-between' },
+    cell: {
+      flex: 1, alignItems: 'center',
+      paddingVertical: 8, paddingHorizontal: 2,
+      borderRadius: 14, gap: 3,
+    },
+    cellSel:   { backgroundColor: theme.primary },
+    dayName:   { fontSize: 10, fontWeight: '600', color: theme.textMuted },
+    dayNum:    { fontSize: 15, fontWeight: '700', color: theme.text },
+    selText:   { color: '#FFFFFF' },
+    todayText: { color: theme.primaryLt },
+    todayNum:  { color: theme.primaryLt, fontWeight: '800' },
+    barTrack: {
+      height: 28, width: 5,
+      backgroundColor: theme.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+      borderRadius: 3, justifyContent: 'flex-end', overflow: 'hidden',
+    },
+    bar: { width: 5, borderRadius: 3 },
+    countBadge: {
+      minWidth: 18, height: 16, borderRadius: 8,
+      backgroundColor: theme.isDark ? 'rgba(123,79,175,0.22)' : 'rgba(107,63,168,0.12)',
+      borderWidth: 1, borderColor: theme.border,
+      alignItems: 'center', justifyContent: 'center',
+      paddingHorizontal: 4,
+    },
+    countBadgeSel:    { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.35)' },
+    countText:        { fontSize: 9, fontWeight: '700', color: theme.primaryLt },
+    countTextSel:     { color: '#fff' },
+    countPlaceholder: { height: 16 },
 
-  legend: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    marginTop: 10, paddingTop: 8,
-    borderTopWidth: 1, borderTopColor: COLORS.border,
-  },
-  legendItem:  { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendSwatch: { width: 8, height: 8, borderRadius: 2 },
-  legendText:  { fontSize: 10, color: COLORS.textMuted },
-  legendHint:  { fontSize: 10, color: COLORS.border, marginLeft: 'auto' },
-});
+    legend: {
+      flexDirection: 'row', alignItems: 'center', gap: 10,
+      marginTop: 10, paddingTop: 8,
+      borderTopWidth: 1, borderTopColor: theme.border,
+    },
+    legendItem:  { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    legendSwatch: { width: 8, height: 8, borderRadius: 2 },
+    legendText:  { fontSize: 10, color: theme.textMuted },
+    legendHint:  { fontSize: 10, color: theme.border, marginLeft: 'auto' },
+  });
+}
 
 // ─── DayTimeline ──────────────────────────────────────────────────────────────
 
@@ -451,6 +463,8 @@ interface DayTimelineProps {
 }
 
 function DayTimeline({ dayClasses, dayEvents, sleepPlan, isToday, onLongPress }: DayTimelineProps) {
+  const theme = useTheme();
+  const tl = useMemo(() => createDayTimelineStyles(theme), [theme]);
   const now     = new Date();
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const showNow = isToday && nowMins >= TL_START * 60 && nowMins < TL_END * 60;
@@ -484,7 +498,7 @@ function DayTimeline({ dayClasses, dayEvents, sleepPlan, isToday, onLongPress }:
         {/* ── Empty hint ── */}
         {isEmpty && (
           <View style={[tl.emptyHint, { top: minsToY(9 * 60) + 8 }]}>
-            <Ionicons name="calendar-outline" size={28} color={COLORS.border} />
+            <Ionicons name="calendar-outline" size={28} color={theme.border} />
             <Text style={tl.emptyHintTitle}>Free day</Text>
             <Text style={tl.emptyHintSub}>Tap + to add a class</Text>
           </View>
@@ -545,7 +559,7 @@ function DayTimeline({ dayClasses, dayEvents, sleepPlan, isToday, onLongPress }:
               <View style={tl.blockBody}>
                 <Text style={[tl.blockTitle, { color: '#fff' }]} numberOfLines={1}>{cls.name}</Text>
                 {blockH >= 42 && (
-                  <Text style={[tl.blockSub, { color: COLORS.textMuted }]}>
+                  <Text style={[tl.blockSub, { color: theme.textMuted }]}>
                     {fmt12(cls.startTime)} – {fmt12(cls.endTime)}
                     {cls.location ? `  ·  ${cls.location}` : `  ·  ${durationLabel(cls.startTime, cls.endTime)}`}
                   </Text>
@@ -602,52 +616,54 @@ function DayTimeline({ dayClasses, dayEvents, sleepPlan, isToday, onLongPress }:
   );
 }
 
-const tl = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingTop: 4 },
+function createDayTimelineStyles(theme: Theme) {
+  return StyleSheet.create({
+    container: { paddingHorizontal: 16, paddingTop: 4 },
 
-  hourRow: {
-    position: 'absolute', left: 0, right: 0,
-    flexDirection: 'row', alignItems: 'center',
-  },
-  hourLabel: {
-    width: TIME_W, fontSize: 9, fontWeight: '600',
-    color: COLORS.textMuted, textAlign: 'right', paddingRight: 8,
-  },
-  gridLine: {
-    flex: 1, height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(58,31,92,0.8)',
-  },
+    hourRow: {
+      position: 'absolute', left: 0, right: 0,
+      flexDirection: 'row', alignItems: 'center',
+    },
+    hourLabel: {
+      width: TIME_W, fontSize: 9, fontWeight: '600',
+      color: theme.textMuted, textAlign: 'right', paddingRight: 8,
+    },
+    gridLine: {
+      flex: 1, height: StyleSheet.hairlineWidth,
+      backgroundColor: theme.isDark ? 'rgba(58,31,92,0.8)' : 'rgba(107,63,168,0.15)',
+    },
 
-  block: {
-    position: 'absolute',
-    borderRadius: 8, borderWidth: 1,
-    overflow: 'hidden', flexDirection: 'row',
-  },
-  blockBar:      { width: 3, alignSelf: 'stretch' },
-  blockBody:     { flex: 1, paddingHorizontal: 6, paddingVertical: 4, justifyContent: 'center' },
-  blockTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  blockTitle:    { fontSize: 11, fontWeight: '700', lineHeight: 14, flex: 1 },
-  blockSub:      { fontSize: 10, marginTop: 2, lineHeight: 13 },
+    block: {
+      position: 'absolute',
+      borderRadius: 8, borderWidth: 1,
+      overflow: 'hidden', flexDirection: 'row',
+    },
+    blockBar:      { width: 3, alignSelf: 'stretch' },
+    blockBody:     { flex: 1, paddingHorizontal: 6, paddingVertical: 4, justifyContent: 'center' },
+    blockTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    blockTitle:    { fontSize: 11, fontWeight: '700', lineHeight: 14, flex: 1 },
+    blockSub:      { fontSize: 10, marginTop: 2, lineHeight: 13 },
 
-  emptyHint: {
-    position: 'absolute', left: TIME_W + BLK_GAP, right: 0,
-    alignItems: 'center', gap: 6,
-  },
-  emptyHintTitle: { fontSize: 15, fontWeight: '600', color: COLORS.textMuted },
-  emptyHintSub:   { fontSize: 12, color: COLORS.border },
+    emptyHint: {
+      position: 'absolute', left: TIME_W + BLK_GAP, right: 0,
+      alignItems: 'center', gap: 6,
+    },
+    emptyHintTitle: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+    emptyHintSub:   { fontSize: 12, color: theme.border },
 
-  nowRow: {
-    position: 'absolute', left: 0, right: 0,
-    flexDirection: 'row', alignItems: 'center',
-    zIndex: 20,
-  },
-  nowDot: {
-    width: 8, height: 8, borderRadius: 4,
-    backgroundColor: COLORS.error,
-    marginLeft: TIME_W - 4,
-  },
-  nowLine: { flex: 1, height: 2, backgroundColor: COLORS.error },
-});
+    nowRow: {
+      position: 'absolute', left: 0, right: 0,
+      flexDirection: 'row', alignItems: 'center',
+      zIndex: 20,
+    },
+    nowDot: {
+      width: 8, height: 8, borderRadius: 4,
+      backgroundColor: theme.error,
+      marginLeft: TIME_W - 4,
+    },
+    nowLine: { flex: 1, height: 2, backgroundColor: theme.error },
+  });
+}
 
 // ─── UpcomingRow ──────────────────────────────────────────────────────────────
 
@@ -658,6 +674,9 @@ interface UpcomingRowProps {
 }
 
 function UpcomingRow({ item, targetSleepHours, onLongPress }: UpcomingRowProps) {
+  const theme = useTheme();
+  const s = useMemo(() => createStyles(theme), [theme]);
+  const { t } = useTranslation();
   const impact = calcSleepImpact(item.startTime, targetSleepHours);
   return (
     <TouchableOpacity
@@ -675,9 +694,9 @@ function UpcomingRow({ item, targetSleepHours, onLongPress }: UpcomingRowProps) 
           {fmt12(item.startTime)} — {fmt12(item.endTime)}
           {item.location ? `  ·  ${item.location}` : ''}
         </Text>
-        <SleepImpactBadge bedStr={impact.bedStr} severity={impact.severity} />
+        <SleepImpactBadge bedStr={impact.bedStr} severity={impact.severity} sleepByLabel={t('sleep_by_badge')} />
       </View>
-      <Ionicons name="calendar-outline" size={16} color={COLORS.textMuted} style={{ marginLeft: 8 }} />
+      <Ionicons name="calendar-outline" size={16} color={theme.textMuted} style={{ marginLeft: 8 }} />
     </TouchableOpacity>
   );
 }
@@ -685,6 +704,10 @@ function UpcomingRow({ item, targetSleepHours, onLongPress }: UpcomingRowProps) 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function ScheduleScreen() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const s = useMemo(() => createStyles(theme), [theme]);
+
   const [selectedDow,  setSelectedDow]  = useState<DayOfWeek>(todayDow());
   const [selectedDate, setSelectedDate] = useState<string>(todayStr());
   const [modalVisible, setModalVisible] = useState(false);
@@ -809,7 +832,7 @@ export default function ScheduleScreen() {
       {/* ── Header ── */}
       <View style={s.headerRow}>
         <View>
-          <Text style={s.title}>Schedule</Text>
+          <Text style={s.title}>{t('schedule_title')}</Text>
           <Text style={s.subtitle}>Timeline view</Text>
         </View>
         <TouchableOpacity style={s.addBtn} onPress={openAddModal} activeOpacity={0.8}>
@@ -840,7 +863,7 @@ export default function ScheduleScreen() {
               <Text style={s.dayLabel}>{selectedDayLabel}</Text>
               {isSelectedToday && (
                 <View style={s.todayPill}>
-                  <Text style={s.todayPillText}>Today</Text>
+                  <Text style={s.todayPillText}>{t('today_badge')}</Text>
                 </View>
               )}
             </View>
@@ -857,8 +880,8 @@ export default function ScheduleScreen() {
           {/* Sleep chip */}
           {sleepPlan && (
             <View style={[s.sleepChip, hasConflict && s.sleepChipWarn]}>
-              <Ionicons name="moon" size={12} color={hasConflict ? COLORS.warning : '#7FB3D3'} />
-              <Text style={[s.sleepChipText, hasConflict && { color: COLORS.warning }]}>
+              <Ionicons name="moon" size={12} color={hasConflict ? theme.warning : '#7FB3D3'} />
+              <Text style={[s.sleepChipText, hasConflict && { color: theme.warning }]}>
                 {fmt12(sleepPlan.recommendedBedtime)}
               </Text>
             </View>
@@ -868,7 +891,7 @@ export default function ScheduleScreen() {
         {/* Legend row */}
         <View style={s.legendRow}>
           <View style={s.legendItem}>
-            <View style={[s.legendDot, { backgroundColor: COLORS.primaryLt }]} />
+            <View style={[s.legendDot, { backgroundColor: theme.primaryLt }]} />
             <Text style={s.legendText}>Class</Text>
           </View>
           <View style={s.legendItem}>
@@ -900,8 +923,8 @@ export default function ScheduleScreen() {
         {upcomingEvents.length > 0 && (
           <View style={s.upcomingSection}>
             <View style={s.upcomingHeader}>
-              <Ionicons name="time-outline" size={14} color={COLORS.textMuted} />
-              <Text style={s.upcomingLabel}>UPCOMING EVENTS</Text>
+              <Ionicons name="time-outline" size={14} color={theme.textMuted} />
+              <Text style={s.upcomingLabel}>{t('upcoming_section')}</Text>
             </View>
             {upcomingEvents.map(evt => (
               <UpcomingRow
@@ -922,145 +945,147 @@ export default function ScheduleScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  safe:    { flex: 1, backgroundColor: COLORS.background },
-  scroll:  { flex: 1 },
-  content: { paddingBottom: 20 },
+function createStyles(theme: Theme) {
+  return StyleSheet.create({
+    safe:    { flex: 1, backgroundColor: theme.background },
+    scroll:  { flex: 1 },
+    content: { paddingBottom: 20 },
 
-  // Header
-  headerRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12,
-  },
-  title:    { fontSize: 28, fontWeight: '800', color: COLORS.text, letterSpacing: -0.3 },
-  subtitle: { fontSize: 14, color: COLORS.textMuted, marginTop: 2 },
-  addBtn: {
-    width: 42, height: 42, borderRadius: 21,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center', justifyContent: 'center',
-  },
+    // Header
+    headerRow: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12,
+    },
+    title:    { fontSize: 28, fontWeight: '800', color: theme.text, letterSpacing: -0.3 },
+    subtitle: { fontSize: 14, color: theme.textMuted, marginTop: 2 },
+    addBtn: {
+      width: 42, height: 42, borderRadius: 21,
+      backgroundColor: theme.primary,
+      alignItems: 'center', justifyContent: 'center',
+    },
 
-  // Day header
-  dayHeader: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 10,
-    gap: 12,
-  },
-  dayTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dayLabel:    { fontSize: 20, fontWeight: '700', color: COLORS.text },
-  todayPill: {
-    backgroundColor: 'rgba(123,79,175,0.18)',
-    borderRadius: 10, borderWidth: 1, borderColor: COLORS.primaryLt,
-    paddingHorizontal: 8, paddingVertical: 2,
-  },
-  todayPillText: { fontSize: 11, fontWeight: '600', color: COLORS.primaryLt },
-  daySummary:    { fontSize: 12, color: COLORS.textMuted, marginTop: 3 },
+    // Day header
+    dayHeader: {
+      flexDirection: 'row', alignItems: 'center',
+      paddingHorizontal: 20, paddingTop: 16, paddingBottom: 10,
+      gap: 12,
+    },
+    dayTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    dayLabel:    { fontSize: 20, fontWeight: '700', color: theme.text },
+    todayPill: {
+      backgroundColor: 'rgba(123,79,175,0.18)',
+      borderRadius: 10, borderWidth: 1, borderColor: theme.primaryLt,
+      paddingHorizontal: 8, paddingVertical: 2,
+    },
+    todayPillText: { fontSize: 11, fontWeight: '600', color: theme.primaryLt },
+    daySummary:    { fontSize: 12, color: theme.textMuted, marginTop: 3 },
 
-  sleepChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(15,40,90,0.6)',
-    borderRadius: 20, borderWidth: 1, borderColor: '#2980b9',
-    paddingHorizontal: 10, paddingVertical: 5,
-  },
-  sleepChipWarn: {
-    backgroundColor: 'rgba(243,156,18,0.10)',
-    borderColor: COLORS.warning,
-  },
-  sleepChipText: { fontSize: 12, color: '#7FB3D3', fontWeight: '600' },
+    sleepChip: {
+      flexDirection: 'row', alignItems: 'center', gap: 5,
+      backgroundColor: 'rgba(15,40,90,0.6)',
+      borderRadius: 20, borderWidth: 1, borderColor: '#2980b9',
+      paddingHorizontal: 10, paddingVertical: 5,
+    },
+    sleepChipWarn: {
+      backgroundColor: 'rgba(243,156,18,0.10)',
+      borderColor: theme.warning,
+    },
+    sleepChipText: { fontSize: 12, color: '#7FB3D3', fontWeight: '600' },
 
-  // Legend row
-  legendRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    paddingHorizontal: 20, paddingBottom: 10,
-  },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendDot:  { width: 8, height: 8, borderRadius: 4 },
-  legendLine: { width: 14, height: 2, borderRadius: 1, backgroundColor: COLORS.error },
-  legendText: { fontSize: 11, color: COLORS.textMuted },
+    // Legend row
+    legendRow: {
+      flexDirection: 'row', alignItems: 'center', gap: 14,
+      paddingHorizontal: 20, paddingBottom: 10,
+    },
+    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    legendDot:  { width: 8, height: 8, borderRadius: 4 },
+    legendLine: { width: 14, height: 2, borderRadius: 1, backgroundColor: theme.error },
+    legendText: { fontSize: 11, color: theme.textMuted },
 
-  // Upcoming section
-  upcomingSection: {
-    marginTop: 28, marginHorizontal: 16,
-    backgroundColor: COLORS.surface,
-    borderRadius: 16, borderWidth: 1, borderColor: COLORS.border,
-    overflow: 'hidden',
-  },
-  upcomingHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
-  },
-  upcomingLabel: { fontSize: 11, fontWeight: '700', color: COLORS.textMuted, letterSpacing: 1.2 },
-  upcomingRow: {
-    flexDirection: 'row', alignItems: 'flex-start',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
-  },
-  upcomingDateBadge: {
-    backgroundColor: 'rgba(123,79,175,0.12)',
-    borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
-    marginRight: 12, minWidth: 80, alignItems: 'center', marginTop: 2,
-  },
-  upcomingDateText: { fontSize: 11, fontWeight: '700', color: COLORS.primaryLt },
-  upcomingBody:     { flex: 1 },
-  upcomingName:     { fontSize: 14, fontWeight: '600', color: COLORS.text, marginBottom: 2 },
-  upcomingTime:     { fontSize: 12, color: COLORS.textMuted },
+    // Upcoming section
+    upcomingSection: {
+      marginTop: 28, marginHorizontal: 16,
+      backgroundColor: theme.surface,
+      borderRadius: 16, borderWidth: 1, borderColor: theme.border,
+      overflow: 'hidden',
+    },
+    upcomingHeader: {
+      flexDirection: 'row', alignItems: 'center', gap: 6,
+      paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
+      borderBottomWidth: 1, borderBottomColor: theme.border,
+    },
+    upcomingLabel: { fontSize: 11, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2 },
+    upcomingRow: {
+      flexDirection: 'row', alignItems: 'flex-start',
+      paddingHorizontal: 16, paddingVertical: 12,
+      borderBottomWidth: 1, borderBottomColor: theme.border,
+    },
+    upcomingDateBadge: {
+      backgroundColor: 'rgba(123,79,175,0.12)',
+      borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
+      marginRight: 12, minWidth: 80, alignItems: 'center', marginTop: 2,
+    },
+    upcomingDateText: { fontSize: 11, fontWeight: '700', color: theme.primaryLt },
+    upcomingBody:     { flex: 1 },
+    upcomingName:     { fontSize: 14, fontWeight: '600', color: theme.text, marginBottom: 2 },
+    upcomingTime:     { fontSize: 12, color: theme.textMuted },
 
-  // Modal
-  modalRoot: { flex: 1, backgroundColor: COLORS.background },
-  modalHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 16,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
-  },
-  modalTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text },
-  modalClose: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: COLORS.surface, alignItems: 'center', justifyContent: 'center',
-  },
-  modalContent: { paddingHorizontal: 20, paddingTop: 20 },
-  fieldLabel: {
-    fontSize: 11, fontWeight: '700', color: COLORS.textMuted,
-    letterSpacing: 1.2, marginBottom: 8,
-  },
-  textInput: {
-    backgroundColor: COLORS.surface, borderRadius: 12,
-    borderWidth: 1, borderColor: COLORS.border,
-    paddingHorizontal: 14, paddingVertical: 13,
-    fontSize: 15, color: COLORS.text,
-  },
-  dayPills:         { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  dayPill: {
-    paddingHorizontal: 14, paddingVertical: 8,
-    borderRadius: 20, borderWidth: 1, borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-  },
-  dayPillSelected:     { backgroundColor: COLORS.primary, borderColor: COLORS.primaryLt },
-  dayPillText:         { fontSize: 13, fontWeight: '600', color: COLORS.textMuted },
-  dayPillTextSelected: { color: '#fff' },
-  timesRow:      { flexDirection: 'row', marginTop: 20 },
-  timeSep:       { width: 20 },
-  timeFieldWrap: { flex: 1 },
-  timeRow:       { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  timeUnit:      { alignItems: 'center', gap: 2 },
-  timeArrow:     { padding: 4 },
-  timeNum: {
-    fontSize: 34, fontWeight: '800', color: COLORS.text,
-    width: 52, textAlign: 'center',
-  },
-  timeColon: { fontSize: 28, fontWeight: '800', color: COLORS.textMuted, marginBottom: 4 },
-  repeatRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginTop: 20, paddingVertical: 12,
-    backgroundColor: 'rgba(123,79,175,0.10)',
-    borderRadius: 10, paddingHorizontal: 12,
-  },
-  repeatText:        { fontSize: 13, color: COLORS.primaryLt, fontWeight: '500' },
-  errorText:         { fontSize: 13, color: COLORS.error, marginTop: 12 },
-  submitBtn: {
-    backgroundColor: COLORS.primary, borderRadius: 14,
-    paddingVertical: 16, alignItems: 'center', marginTop: 24,
-  },
-  submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+    // Modal
+    modalRoot: { flex: 1, backgroundColor: theme.background },
+    modalHeader: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      paddingHorizontal: 20, paddingVertical: 16,
+      borderBottomWidth: 1, borderBottomColor: theme.border,
+    },
+    modalTitle: { fontSize: 20, fontWeight: '700', color: theme.text },
+    modalClose: {
+      width: 36, height: 36, borderRadius: 18,
+      backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center',
+    },
+    modalContent: { paddingHorizontal: 20, paddingTop: 20 },
+    fieldLabel: {
+      fontSize: 11, fontWeight: '700', color: theme.textMuted,
+      letterSpacing: 1.2, marginBottom: 8,
+    },
+    textInput: {
+      backgroundColor: theme.surface, borderRadius: 12,
+      borderWidth: 1, borderColor: theme.border,
+      paddingHorizontal: 14, paddingVertical: 13,
+      fontSize: 15, color: theme.text,
+    },
+    dayPills:         { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+    dayPill: {
+      paddingHorizontal: 14, paddingVertical: 8,
+      borderRadius: 20, borderWidth: 1, borderColor: theme.border,
+      backgroundColor: theme.surface,
+    },
+    dayPillSelected:     { backgroundColor: theme.primary, borderColor: theme.primaryLt },
+    dayPillText:         { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+    dayPillTextSelected: { color: '#fff' },
+    timesRow:      { flexDirection: 'row', marginTop: 20 },
+    timeSep:       { width: 20 },
+    timeFieldWrap: { flex: 1 },
+    timeRow:       { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    timeUnit:      { alignItems: 'center', gap: 2 },
+    timeArrow:     { padding: 4 },
+    timeNum: {
+      fontSize: 34, fontWeight: '800', color: theme.text,
+      width: 52, textAlign: 'center',
+    },
+    timeColon: { fontSize: 28, fontWeight: '800', color: theme.textMuted, marginBottom: 4 },
+    repeatRow: {
+      flexDirection: 'row', alignItems: 'center', gap: 8,
+      marginTop: 20, paddingVertical: 12,
+      backgroundColor: 'rgba(123,79,175,0.10)',
+      borderRadius: 10, paddingHorizontal: 12,
+    },
+    repeatText:        { fontSize: 13, color: theme.primaryLt, fontWeight: '500' },
+    errorText:         { fontSize: 13, color: theme.error, marginTop: 12 },
+    submitBtn: {
+      backgroundColor: theme.primary, borderRadius: 14,
+      paddingVertical: 16, alignItems: 'center', marginTop: 24,
+    },
+    submitBtnDisabled: { opacity: 0.6 },
+    submitBtnText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
+  });
+}

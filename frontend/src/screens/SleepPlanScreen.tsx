@@ -164,7 +164,7 @@ function PlanCard({ plan, styles, theme, t }: {
   plan: SleepPlan;
   styles: ReturnType<typeof createStyles>;
   theme: Theme;
-  t: (key: string) => string;
+  t: ReturnType<typeof useTranslation>['t'];
 }) {
   const today = isToday(plan.planDate);
   const d = new Date(plan.planDate + 'T12:00:00');

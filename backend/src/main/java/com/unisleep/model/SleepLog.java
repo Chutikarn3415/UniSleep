@@ -33,8 +33,17 @@ public class SleepLog {
     @Column(name = "actual_bedtime")
     private LocalTime actualBedtime;
 
+    @Column(name = "actual_wake_time")
+    private LocalTime actualWakeTime;
+
     @Column(name = "actual_hours")
     private BigDecimal actualHours;
+
+    @Column(name = "quality")
+    private Integer quality;
+
+    @Column(name = "notes")
+    private String notes;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

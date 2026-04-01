@@ -17,7 +17,8 @@ import { useSleepStore } from '@store/sleepStore';
 import { useScheduleStore } from '@store/scheduleStore';
 import { useNotificationStore } from '@store/notificationStore';
 import { notificationService } from '@services/notificationService';
-import { COLORS } from '@/constants';
+import { useTheme } from '@/constants/themes';
+import { useTranslation } from '@/constants/translations';
 
 // Screens
 import LoginScreen      from '@screens/LoginScreen';
@@ -46,60 +47,28 @@ const TAB_ICONS: Record<keyof MainTabParamList, { active: IoniconName; inactive:
 
 // ─── Splash / loading screen ──────────────────────────────────────────────────
 function SplashScreen() {
+  const theme = useTheme();
   return (
-    <View style={splash.container}>
-      <Ionicons name="moon" size={56} color={COLORS.primary} />
-      <Text style={splash.title}>UniSleep</Text>
-      <ActivityIndicator
-        color={COLORS.primary}
-        size="large"
-        style={{ marginTop: 32 }}
-      />
+    <View style={{ flex: 1, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+      <Ionicons name="moon" size={56} color={theme.primaryLt} />
+      <Text style={{ fontSize: 28, fontWeight: '700', color: theme.text, letterSpacing: -0.5 }}>UniSleep</Text>
+      <ActivityIndicator color={theme.primaryLt} size="large" style={{ marginTop: 32 }} />
     </View>
   );
 }
 
 // ─── Sync loading screen (shown after login while data is being fetched) ──────
 function SyncLoadingScreen({ step }: { step: string }) {
+  const theme = useTheme();
   return (
-    <View style={splash.container}>
-      <Ionicons name="moon" size={56} color={COLORS.primary} />
-      <Text style={splash.title}>UniSleep</Text>
-      <ActivityIndicator
-        color={COLORS.primary}
-        size="large"
-        style={{ marginTop: 32 }}
-      />
-      {!!step && <Text style={syncStyle.step}>{step}</Text>}
+    <View style={{ flex: 1, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+      <Ionicons name="moon" size={56} color={theme.primaryLt} />
+      <Text style={{ fontSize: 28, fontWeight: '700', color: theme.text, letterSpacing: -0.5 }}>UniSleep</Text>
+      <ActivityIndicator color={theme.primaryLt} size="large" style={{ marginTop: 32 }} />
+      {!!step && <Text style={{ marginTop: 16, fontSize: 14, color: theme.textMuted, textAlign: 'center', paddingHorizontal: 32 }}>{step}</Text>}
     </View>
   );
 }
-
-const splash = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.text,
-    letterSpacing: -0.5,
-  },
-});
-
-const syncStyle = StyleSheet.create({
-  step: {
-    marginTop: 16,
-    fontSize: 14,
-    color: COLORS.textMuted,
-    textAlign: 'center',
-    paddingHorizontal: 32,
-  },
-});
 
 // ─── Demo Mode banner ─────────────────────────────────────────────────────────
 function DemoBanner() {
@@ -142,20 +111,23 @@ const demoBannerStyles = StyleSheet.create({
 
 // ─── Authenticated bottom-tab navigator ───────────────────────────────────────
 function MainTabs() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: COLORS.surface,
-          borderTopColor:  COLORS.border,
+          backgroundColor: theme.surface,
+          borderTopColor:  theme.border,
           borderTopWidth:  1,
           height: Platform.OS === 'ios' ? 82 : 62,
           paddingBottom: Platform.OS === 'ios' ? 24 : 8,
           paddingTop: 8,
         },
-        tabBarActiveTintColor:   COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarActiveTintColor:   theme.primary,
+        tabBarInactiveTintColor: theme.textMuted,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '500',
@@ -172,12 +144,12 @@ function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Today"       component={TodayScreen}       options={{ title: 'Today' }} />
-      <Tab.Screen name="Schedule"    component={ScheduleScreen}    options={{ title: 'Schedule' }} />
-      <Tab.Screen name="Tasks"       component={TasksScreen}       options={{ title: 'Tasks' }} />
-      <Tab.Screen name="SleepPlan"   component={SleepPlanScreen}   options={{ title: 'Sleep Plan' }} />
-      <Tab.Screen name="WeeklySleep" component={WeeklySleepScreen} options={{ title: 'Overview' }} />
-      <Tab.Screen name="Settings"    component={SettingsScreen}    options={{ title: 'Settings' }} />
+      <Tab.Screen name="Today"       component={TodayScreen}       options={{ title: t('tab_today') }} />
+      <Tab.Screen name="Schedule"    component={ScheduleScreen}    options={{ title: t('tab_schedule') }} />
+      <Tab.Screen name="Tasks"       component={TasksScreen}       options={{ title: t('tab_tasks') }} />
+      <Tab.Screen name="SleepPlan"   component={SleepPlanScreen}   options={{ title: t('tab_sleep_plan') }} />
+      <Tab.Screen name="WeeklySleep" component={WeeklySleepScreen} options={{ title: t('tab_overview') }} />
+      <Tab.Screen name="Settings"    component={SettingsScreen}    options={{ title: t('tab_settings') }} />
     </Tab.Navigator>
   );
 }

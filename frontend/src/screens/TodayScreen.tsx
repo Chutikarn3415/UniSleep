@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -17,6 +17,7 @@ import { useScheduleStore } from '@store/scheduleStore';
 import type { ClassItem, MainTabParamList, Task } from '@/types';
 import { useTheme, Theme } from '@/constants/themes';
 import { useTranslation } from '@/constants/translations';
+import SleepLogModal from '@components/SleepLogModal';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -290,6 +291,35 @@ function createStyles(theme: Theme) {
     },
     insightText: { fontSize: 13, lineHeight: 18 },
     insightBold: { fontWeight: '700' },
+
+    logBtn: {
+      flexDirection: 'row', alignItems: 'center', gap: 6,
+      backgroundColor: 'rgba(255,255,255,0.18)',
+      borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7,
+      alignSelf: 'flex-start', marginTop: 12,
+    },
+    logBtnText: { fontSize: 13, fontWeight: '700', color: '#fff' },
+
+    loggedBadge: {
+      flexDirection: 'row', alignItems: 'center', gap: 5,
+      backgroundColor: 'rgba(46,204,113,0.25)',
+      borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5,
+      marginTop: 12, alignSelf: 'flex-start',
+    },
+    loggedBadgeText: { fontSize: 12, fontWeight: '700', color: '#2ecc71' },
+
+    yesterdayPrompt: {
+      flexDirection: 'row', alignItems: 'center', gap: 10,
+      backgroundColor: theme.surface, borderRadius: 14,
+      borderWidth: 1, borderColor: theme.border,
+      padding: 14, marginTop: 14,
+    },
+    yesterdayText: { flex: 1, fontSize: 13, color: theme.textMuted },
+    yesterdayBtn: {
+      backgroundColor: theme.primary, borderRadius: 10,
+      paddingHorizontal: 12, paddingVertical: 6,
+    },
+    yesterdayBtnText: { fontSize: 12, fontWeight: '700', color: '#fff' },
   });
 }
 
@@ -301,8 +331,11 @@ export default function TodayScreen() {
   const s      = useMemo(() => createStyles(theme), [theme]);
 
   const { user }    = useAuthStore();
-  const { todayPlan }  = useSleepStore();
+  const { todayPlan, sleepLogs }  = useSleepStore();
   const { classes, tasks } = useScheduleStore();
+
+  const [logModalVisible, setLogModalVisible]   = useState(false);
+  const [logTargetDate,   setLogTargetDate]     = useState<string>('');
 
   const todayDateStr = isoToday();
   const todayDow     = JS_DOW[new Date().getDay()];
@@ -345,6 +378,15 @@ export default function TodayScreen() {
   const greetKey = hour < 12 ? 'greet_morning' : hour < 17 ? 'greet_afternoon' : 'greet_evening';
 
   const sleepByLabel = t('sleep_by_badge');
+
+  const yesterdayStr = dateOffset(-1);
+  const todayLog     = sleepLogs.find((l) => l.date === todayDateStr) ?? null;
+  const yesterdayLog = sleepLogs.find((l) => l.date === yesterdayStr) ?? null;
+
+  const openLogModal = (date: string) => {
+    setLogTargetDate(date);
+    setLogModalVisible(true);
+  };
 
   return (
     <SafeAreaView style={s.safe}>
@@ -401,11 +443,33 @@ export default function TodayScreen() {
                 <Text style={s.conflictText}>{t('conflict_detail')}</Text>
               </View>
             )}
+            {todayLog ? (
+              <View style={s.loggedBadge}>
+                <Ionicons name="checkmark-circle" size={14} color="#2ecc71" />
+                <Text style={s.loggedBadgeText}>{t('sleep_logged')}</Text>
+              </View>
+            ) : (
+              <TouchableOpacity style={s.logBtn} onPress={() => openLogModal(todayDateStr)}>
+                <Ionicons name="moon-outline" size={14} color="#fff" />
+                <Text style={s.logBtnText}>{t('log_sleep')}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         ) : (
           <View style={s.emptyCard}>
             <Ionicons name="moon-outline" size={32} color={theme.textMuted} />
             <Text style={s.emptyCardText}>{t('no_plan_yet')}</Text>
+          </View>
+        )}
+
+        {/* ── Yesterday sleep prompt ── */}
+        {!yesterdayLog && todayPlan && (
+          <View style={s.yesterdayPrompt}>
+            <Ionicons name="moon-outline" size={18} color={theme.textMuted} />
+            <Text style={s.yesterdayText}>{t('log_last_night')}</Text>
+            <TouchableOpacity style={s.yesterdayBtn} onPress={() => openLogModal(yesterdayStr)}>
+              <Text style={s.yesterdayBtnText}>{t('log_yesterday_btn')}</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -537,6 +601,17 @@ export default function TodayScreen() {
 
         <View style={{ height: 32 }} />
       </ScrollView>
+
+      {/* ── Sleep Log Modal ── */}
+      {todayPlan && (
+        <SleepLogModal
+          visible={logModalVisible}
+          onClose={() => setLogModalVisible(false)}
+          date={logTargetDate}
+          plannedBedtime={todayPlan.recommendedBedtime}
+          plannedWakeTime={todayPlan.wakeTime}
+        />
+      )}
     </SafeAreaView>
   );
 }

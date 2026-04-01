@@ -63,10 +63,13 @@ export interface SleepPlan {
 export interface SleepLog {
   id: string;
   userId: string;
-  date: string;             // ISO date "YYYY-MM-DD"
-  plannedBedtime: string;   // "HH:mm"
-  actualBedtime?: string;   // "HH:mm"
+  date: string;               // ISO date "YYYY-MM-DD"
+  plannedBedtime: string;     // "HH:mm"
+  actualBedtime?: string;     // "HH:mm"
+  actualWakeTime?: string;    // "HH:mm"
   actualHours?: number;
+  quality?: number;           // 1–5
+  notes?: string;
 }
 
 // ─── API ──────────────────────────────────────────────────────────────────────

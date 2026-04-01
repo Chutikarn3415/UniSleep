@@ -148,6 +148,21 @@ const en = {
   bedtime_diff_label:  'Bedtime diff',
   on_time:             'On time',
 
+  // ── Sleep Log modal
+  log_sleep:           'Log Sleep',
+  sleep_logged:        '✓ Logged',
+  log_last_night:      'Did you log last night\'s sleep?',
+  log_sleep_title:     'Log Your Sleep',
+  log_sleep_sub:       'Track actual vs planned sleep',
+  actual_bedtime_label:'ACTUAL BEDTIME',
+  actual_wake_label:   'ACTUAL WAKE TIME',
+  sleep_quality_label: 'SLEEP QUALITY',
+  notes_label:         'NOTES (OPTIONAL)',
+  notes_placeholder:   'How did you feel? Any disturbances?',
+  log_save:            'Save Sleep Log',
+  hours_calc_label:    'Calculated',
+  log_yesterday_btn:   'Log Yesterday',
+
   // ── Settings screen
   settings_title:      'Settings',
   save_btn:            'Save',
@@ -327,6 +342,21 @@ const th: Record<TranslationKey, string> = {
   no_sleep_data_sub:   'นอนครบสักไม่กี่คืนเพื่อดูภาพรวม',
   bedtime_diff_label:  'ต่างจากแผน',
   on_time:             'ตรงเวลา',
+
+  // ── Sleep Log modal
+  log_sleep:           'บันทึกการนอน',
+  sleep_logged:        '✓ บันทึกแล้ว',
+  log_last_night:      'คุณบันทึกการนอนคืนที่แล้วหรือยัง?',
+  log_sleep_title:     'บันทึกการนอนหลับ',
+  log_sleep_sub:       'ติดตามการนอนจริงเทียบกับแผน',
+  actual_bedtime_label:'เวลานอนจริง',
+  actual_wake_label:   'เวลาตื่นจริง',
+  sleep_quality_label: 'คุณภาพการนอน',
+  notes_label:         'บันทึก (ไม่บังคับ)',
+  notes_placeholder:   'รู้สึกอย่างไร? มีอะไรรบกวนไหม?',
+  log_save:            'บันทึกการนอน',
+  hours_calc_label:    'คำนวณได้',
+  log_yesterday_btn:   'บันทึกเมื่อคืน',
 
   // ── Settings screen
   settings_title:      'การตั้งค่า',

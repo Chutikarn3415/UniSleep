@@ -304,7 +304,10 @@ function TaskCard({ task, onLongPress }: { task: Task; onLongPress: () => void }
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const statusLabel = t(`filter_${task.status.toLowerCase().replace('_', '_') as any}`) ?? STATUS_LABEL_EN[task.status];
+  const STATUS_T: Record<TaskStatus, 'filter_pending' | 'filter_in_progress' | 'filter_done'> = {
+    PENDING: 'filter_pending', IN_PROGRESS: 'filter_in_progress', DONE: 'filter_done',
+  };
+  const statusLabel = t(STATUS_T[task.status]);
   const statusColor = theme[STATUS_COLOR_KEY[task.status]];
 
   const today    = isoToday();

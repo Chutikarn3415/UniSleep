@@ -24,7 +24,7 @@ import { useSleepStore }    from '@store/sleepStore';
  */
 export async function syncData(onProgress?: (step: string) => void): Promise<void> {
   const { setClasses, setTasks } = useScheduleStore.getState();
-  const { setTodayPlan, setWeeklyPlans } = useSleepStore.getState();
+  const { setTodayPlan, setWeeklyPlans, setSleepLogs } = useSleepStore.getState();
 
   console.log('[Sync] Starting full data sync...');
 
@@ -63,12 +63,13 @@ export async function syncData(onProgress?: (step: string) => void): Promise<voi
     console.warn('[Sync] Sleep plan generation failed:', e?.message ?? e)
   );
 
-  // ── Step 4 + 5: Fetch today's plan + 7-day range in parallel ─────────────
+  // ── Step 4 + 5 + 6: Fetch today's plan, 7-day range, and sleep logs in parallel ──
   onProgress?.('Almost done...');
   const today    = new Date().toISOString().split('T')[0];
   const weekEnd  = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const logStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-  const [todayPlan, weeklyPlans] = await Promise.all([
+  const [todayPlan, weeklyPlans, sleepLogs] = await Promise.all([
     sleepService.getTodayPlan().catch(e => {
       console.warn('[Sync] getTodayPlan failed:', e?.message ?? e);
       return null;
@@ -77,13 +78,19 @@ export async function syncData(onProgress?: (step: string) => void): Promise<voi
       console.warn('[Sync] getWeeklyPlans failed:', e?.message ?? e);
       return [];
     }),
+    sleepService.getSleepLogs(logStart, today).catch(e => {
+      console.warn('[Sync] getSleepLogs failed:', e?.message ?? e);
+      return [];
+    }),
   ]);
 
-  if (todayPlan)    setTodayPlan(todayPlan);
-  if (weeklyPlans)  setWeeklyPlans(weeklyPlans);
+  if (todayPlan)   setTodayPlan(todayPlan);
+  if (weeklyPlans) setWeeklyPlans(weeklyPlans);
+  if (sleepLogs)   setSleepLogs(sleepLogs);
 
   console.log('[Sync] Sync complete. todayPlan present:', !!todayPlan,
-              '| weeklyPlans:', weeklyPlans?.length ?? 0);
+              '| weeklyPlans:', weeklyPlans?.length ?? 0,
+              '| sleepLogs:', sleepLogs?.length ?? 0);
 }
 
 /** Hook wrapper for use inside React components. */
